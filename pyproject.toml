@@ -1,0 +1,23 @@
+[project]
+name = "mcp-course-example"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Iryna Lytvynova", email = "li03.1989@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "dotenv>=0.9.9",
+    "email-validator>=2.4.0",
+    "httpx>=0.29.0",
+    "mcp[cli]<2",
+    "pydantic>=2.14.4",
+]
+
+[project.scripts]
+mcp-course-example = "mcp_course_example:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"

@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "mcp-course-example": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "C:/Users/Ira/mcp-course-example",
+        "run",
+        "main.py"
+      ],
+      "env": {
+        "QAUTO_BASE_URL": "https://qauto.forstudy.space/api"
+      }
+    }
+  }
+}
