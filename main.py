@@ -1,4 +1,5 @@
 import os
+from functools import lru_cache
 from typing import Any
 
 import httpx
@@ -12,8 +13,16 @@ BASE_URL = os.getenv("QAUTO_BASE_URL", "https://qauto.forstudy.space/api").rstri
 
 mcp = FastMCP("qauto-mcp")
 
-# Один клієнт на процес MCP-сервера — зберігає cookie sid після signup
-client = httpx.AsyncClient(base_url=BASE_URL, timeout=30.0)
+
+@lru_cache
+def get_client() -> httpx.AsyncClient:
+    """Повертає один спільний HTTP-клієнт на процес MCP-сервера для збереження cookie sid."""
+    return httpx.AsyncClient(
+        base_url=BASE_URL,
+        timeout=30.0,
+        headers={"Content-Type": "application/json"},
+        verify=False,
+    )
 
 
 class SignUpInput(BaseModel):
@@ -40,6 +49,11 @@ class SignUpInput(BaseModel):
         return v
 
 
+class SignInInput(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=15)
+
+
 async def _api_json(response: httpx.Response) -> dict[str, Any]:
     response.raise_for_status()
     return response.json()
@@ -61,7 +75,39 @@ async def signup(
         password=password,
         repeatPassword=repeatPassword,
     ).model_dump(by_alias=True)
-    r = await client.post("/auth/signup", json=payload)
+    r = await get_client().post("/auth/signup", json=payload)
+    return await _api_json(r)
+
+
+@mcp.tool()
+async def signin(
+    email: str | None = None,
+    password: str | None = None,
+) -> dict[str, Any]:
+    """Увійти в існуючий акаунт qauto і зберегти сесію для наступних tools."""
+    resolved_email = email or os.getenv("QAUTO_EMAIL", "")
+    resolved_password = password or os.getenv("QAUTO_PASSWORD", "")
+    payload = SignInInput(email=resolved_email, password=resolved_password).model_dump()
+    r = await get_client().post("/auth/signin", json=payload)
+    return await _api_json(r)
+
+
+@mcp.tool()
+async def add_car(carBrandId: int, carModelId: int, mileage: int) -> dict[str, Any]:
+    """Додати авто в гараж поточного користувача."""
+    payload = {
+        "carBrandId": carBrandId,
+        "carModelId": carModelId,
+        "mileage": mileage,
+    }
+    r = await get_client().post("/cars", json=payload)
+    return await _api_json(r)
+
+
+@mcp.tool()
+async def get_cars() -> dict[str, Any]:
+    """Отримати список усіх авто поточного користувача."""
+    r = await get_client().get("/cars")
     return await _api_json(r)
 
 

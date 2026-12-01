@@ -67,3 +67,10 @@ You are an expert in Python, FastAPI, and scalable API development.
 - Official MCP Docs: https://modelcontextprotocol.io
 - MCP Python SDK Docs: https://modelcontextprotocol.io
 - MCP Python SDK GitHub: https://github.com/modelcontextprotocol/python-sdk
+
+  Qauto MCP Server Guidelines
+  - Stack: Python 3.11+, FastMCP (`mcp.server.fastmcp`), `httpx.AsyncClient`, `pydantic` v2, `python-dotenv`.
+  - Session Management: Always use the shared cached HTTP client `get_client()` (`@lru_cache`) so the `sid` session cookie persists across `signup`, `signin`, `add_car`, and `get_cars` tool calls. Never instantiate a new `httpx.AsyncClient` inside individual tools.
+  - Tools Implementation: Decorate all MCP tools with `@mcp.tool()` and use `async def`. Validate payloads with Pydantic `BaseModel` classes and parse responses via `_api_json(response)`.
+  - Configuration: Read `QAUTO_BASE_URL`, `QAUTO_EMAIL`, and `QAUTO_PASSWORD` from environment variables (`os.getenv`), allowing `signin` to fall back to `.env` credentials when arguments are omitted.
+  - Transport: Run the server using `mcp.run(transport="stdio")`.

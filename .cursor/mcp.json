@@ -9,7 +9,9 @@
         "main.py"
       ],
       "env": {
-        "QAUTO_BASE_URL": "https://qauto.forstudy.space/api"
+        "QAUTO_BASE_URL": "https://qauto.forstudy.space/api",
+        "QAUTO_EMAIL": "student@example.com",
+        "QAUTO_PASSWORD": "Qwerty12345"
       }
     }
   }
